@@ -1,0 +1,6 @@
+make  all-am
+make[1]: Entering directory `/home/kenth/valstack'
+if gcc -DHAVE_CONFIG_H -I. -I. -I.    -Wall -g -O2 -MT main.o -MD -MP -MF ".deps/main.Tpo" -c -o main.o main.c; \
+then mv -f ".deps/main.Tpo" ".deps/main.Po"; else rm -f ".deps/main.Tpo"; exit 1; fi
+gcc -Wall -g -O2 -lm  -o valstack  array.o hashtab.o stack.o value.o symtab.o bcode.o program.o sql.o main.o arrayop.o logicop.o mathop.o stringop.o memop.o dbop.o drawop.o flowop.o stackop.o debugop.o  
+make[1]: Leaving directory `/home/kenth/valstack'

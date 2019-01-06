@@ -1,0 +1,21 @@
+1. init program struct.
+2. parse script.
+	- create main, set as active function.
+	- when new function (NOT main), generate code to skip it, then translate it.
+3. ask for filter, if main has any.
+4. fill in filter values.
+5. execute.
+6. cleanup.
+
+// IN, BETWEEN, operators, ...
+
+struct tag_filter {
+	filter_kind kind;
+	char *descrip;
+	union {
+		double number;
+		char *string;
+	};
+};
+
+typedef struct tag_filter filter;
