@@ -87,6 +87,7 @@ NORMAL_UNINSTALL = :
 PRE_UNINSTALL = :
 POST_UNINSTALL = :
 bin_PROGRAMS = valstack$(EXEEXT)
+check_PROGRAMS = test-valstack$(EXEEXT)
 subdir = .
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
 am__aclocal_m4_deps = $(top_srcdir)/configure.ac
@@ -102,15 +103,20 @@ CONFIG_CLEAN_FILES =
 CONFIG_CLEAN_VPATH_FILES =
 am__installdirs = "$(DESTDIR)$(bindir)"
 PROGRAMS = $(bin_PROGRAMS)
-am_valstack_OBJECTS = array.$(OBJEXT) hashtab.$(OBJEXT) \
-	stack.$(OBJEXT) value.$(OBJEXT) symtab.$(OBJEXT) \
-	bcode.$(OBJEXT) program.$(OBJEXT) sql.$(OBJEXT) main.$(OBJEXT) \
-	arrayop.$(OBJEXT) logicop.$(OBJEXT) mathop.$(OBJEXT) \
-	stringop.$(OBJEXT) memop.$(OBJEXT) dbop.$(OBJEXT) \
-	drawop.$(OBJEXT) flowop.$(OBJEXT) stackop.$(OBJEXT) \
-	debugop.$(OBJEXT)
+am__objects_1 = array.$(OBJEXT) hashtab.$(OBJEXT) stack.$(OBJEXT) \
+	value.$(OBJEXT) symtab.$(OBJEXT) bcode.$(OBJEXT) \
+	program.$(OBJEXT) sql.$(OBJEXT) arrayop.$(OBJEXT) \
+	logicop.$(OBJEXT) mathop.$(OBJEXT) stringop.$(OBJEXT) \
+	memop.$(OBJEXT) dbop.$(OBJEXT) drawop.$(OBJEXT) \
+	flowop.$(OBJEXT) stackop.$(OBJEXT) debugop.$(OBJEXT)
+am_test_valstack_OBJECTS = test-valstack.$(OBJEXT) $(am__objects_1)
+test_valstack_OBJECTS = $(am_test_valstack_OBJECTS)
+test_valstack_LDADD = $(LDADD)
+test_valstack_DEPENDENCIES =
+am_valstack_OBJECTS = main.$(OBJEXT) $(am__objects_1)
 valstack_OBJECTS = $(am_valstack_OBJECTS)
 valstack_LDADD = $(LDADD)
+valstack_DEPENDENCIES =
 AM_V_P = $(am__v_P_@AM_V@)
 am__v_P_ = $(am__v_P_@AM_DEFAULT_V@)
 am__v_P_0 = false
@@ -134,7 +140,8 @@ am__depfiles_remade = ./$(DEPDIR)/array.Po ./$(DEPDIR)/arrayop.Po \
 	./$(DEPDIR)/mathop.Po ./$(DEPDIR)/memop.Po \
 	./$(DEPDIR)/program.Po ./$(DEPDIR)/sql.Po ./$(DEPDIR)/stack.Po \
 	./$(DEPDIR)/stackop.Po ./$(DEPDIR)/stringop.Po \
-	./$(DEPDIR)/symtab.Po ./$(DEPDIR)/value.Po
+	./$(DEPDIR)/symtab.Po ./$(DEPDIR)/test-valstack.Po \
+	./$(DEPDIR)/value.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -148,8 +155,8 @@ AM_V_CCLD = $(am__v_CCLD_@AM_V@)
 am__v_CCLD_ = $(am__v_CCLD_@AM_DEFAULT_V@)
 am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
-SOURCES = $(valstack_SOURCES)
-DIST_SOURCES = $(valstack_SOURCES)
+SOURCES = $(test_valstack_SOURCES) $(valstack_SOURCES)
+DIST_SOURCES = $(test_valstack_SOURCES) $(valstack_SOURCES)
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -227,6 +234,7 @@ LDFLAGS = @LDFLAGS@
 LIBOBJS = @LIBOBJS@
 LIBS = @LIBS@
 LTLIBOBJS = @LTLIBOBJS@
+MAINT = @MAINT@
 MAKEINFO = @MAKEINFO@
 MKDIR_P = @MKDIR_P@
 OBJEXT = @OBJEXT@
@@ -284,7 +292,8 @@ target_alias = @target_alias@
 top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
-valstack_SOURCES = \
+vm_sources = \
+common.h \
 array.c array.h \
 hashtab.c hashtab.h \
 stack.c stack.h \
@@ -293,7 +302,6 @@ symtab.c symtab.h \
 bcode.c bcode.h \
 program.c program.h \
 sql.c sql.h \
-main.c \
 arrayop.c arrayop.h \
 logicop.c logicop.h \
 mathop.c mathop.h \
@@ -306,8 +314,10 @@ stackop.c stackop.h \
 debugop.c debugop.h \
 ops.h
 
-AM_CFLAGS = -Wall
-AM_LDFLAGS = -lm
+valstack_SOURCES = main.c $(vm_sources)
+test_valstack_SOURCES = test-valstack.c $(vm_sources)
+AM_CFLAGS = -Wall -Wextra
+LDADD = -lm
 all: config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -315,7 +325,7 @@ all: config.h
 .SUFFIXES: .c .o .obj
 am--refresh: Makefile
 	@:
-$(srcdir)/Makefile.in:  $(srcdir)/Makefile.am  $(am__configure_deps)
+$(srcdir)/Makefile.in: @MAINTAINER_MODE_TRUE@ $(srcdir)/Makefile.am  $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
 	    *$$dep*) \
@@ -341,9 +351,9 @@ Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 $(top_builddir)/config.status: $(top_srcdir)/configure $(CONFIG_STATUS_DEPENDENCIES)
 	$(SHELL) ./config.status --recheck
 
-$(top_srcdir)/configure:  $(am__configure_deps)
+$(top_srcdir)/configure: @MAINTAINER_MODE_TRUE@ $(am__configure_deps)
 	$(am__cd) $(srcdir) && $(AUTOCONF)
-$(ACLOCAL_M4):  $(am__aclocal_m4_deps)
+$(ACLOCAL_M4): @MAINTAINER_MODE_TRUE@ $(am__aclocal_m4_deps)
 	$(am__cd) $(srcdir) && $(ACLOCAL) $(ACLOCAL_AMFLAGS)
 $(am__aclocal_m4_deps):
 
@@ -354,7 +364,7 @@ config.h: stamp-h1
 stamp-h1: $(srcdir)/config.h.in $(top_builddir)/config.status
 	@rm -f stamp-h1
 	cd $(top_builddir) && $(SHELL) ./config.status config.h
-$(srcdir)/config.h.in:  $(am__configure_deps) 
+$(srcdir)/config.h.in: @MAINTAINER_MODE_TRUE@ $(am__configure_deps)
 	($(am__cd) $(top_srcdir) && $(AUTOHEADER))
 	rm -f stamp-h1
 	touch $@
@@ -404,6 +414,13 @@ uninstall-binPROGRAMS:
 clean-binPROGRAMS:
 	-test -z "$(bin_PROGRAMS)" || rm -f $(bin_PROGRAMS)
 
+clean-checkPROGRAMS:
+	-test -z "$(check_PROGRAMS)" || rm -f $(check_PROGRAMS)
+
+test-valstack$(EXEEXT): $(test_valstack_OBJECTS) $(test_valstack_DEPENDENCIES) $(EXTRA_test_valstack_DEPENDENCIES)
+	@rm -f test-valstack$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(test_valstack_OBJECTS) $(test_valstack_LDADD) $(LIBS)
+
 valstack$(EXEEXT): $(valstack_OBJECTS) $(valstack_DEPENDENCIES) $(EXTRA_valstack_DEPENDENCIES) 
 	@rm -f valstack$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(valstack_OBJECTS) $(valstack_LDADD) $(LIBS)
@@ -432,6 +449,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/stackop.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/stringop.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/symtab.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-valstack.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/value.Po@am__quote@ # am--include-marker
 
 $(am__depfiles_remade):
@@ -680,6 +698,8 @@ distcleancheck: distclean
 	       $(distcleancheck_listfiles) ; \
 	       exit 1; } >&2
 check-am: all-am
+	$(MAKE) $(AM_MAKEFLAGS) $(check_PROGRAMS)
+	$(MAKE) $(AM_MAKEFLAGS) check-local
 check: check-am
 all-am: Makefile $(PROGRAMS) config.h
 installdirs:
@@ -718,7 +738,8 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
+clean-am: clean-binPROGRAMS clean-checkPROGRAMS clean-generic \
+	mostlyclean-am
 
 distclean: distclean-am
 	-rm -f $(am__CONFIG_DISTCLEAN_FILES)
@@ -740,6 +761,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/stackop.Po
 	-rm -f ./$(DEPDIR)/stringop.Po
 	-rm -f ./$(DEPDIR)/symtab.Po
+	-rm -f ./$(DEPDIR)/test-valstack.Po
 	-rm -f ./$(DEPDIR)/value.Po
 	-rm -f Makefile
 distclean-am: clean-am distclean-compile distclean-generic \
@@ -806,6 +828,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/stackop.Po
 	-rm -f ./$(DEPDIR)/stringop.Po
 	-rm -f ./$(DEPDIR)/symtab.Po
+	-rm -f ./$(DEPDIR)/test-valstack.Po
 	-rm -f ./$(DEPDIR)/value.Po
 	-rm -f Makefile
 maintainer-clean-am: distclean-am maintainer-clean-generic
@@ -824,11 +847,12 @@ ps-am:
 
 uninstall-am: uninstall-binPROGRAMS
 
-.MAKE: all install-am install-strip
+.MAKE: all check-am install-am install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles am--refresh check \
-	check-am clean clean-binPROGRAMS clean-cscope clean-generic \
-	cscope cscopelist-am ctags ctags-am dist dist-all dist-bzip2 \
+	check-am check-local clean clean-binPROGRAMS \
+	clean-checkPROGRAMS clean-cscope clean-generic cscope \
+	cscopelist-am ctags ctags-am dist dist-all dist-bzip2 \
 	dist-gzip dist-lzip dist-shar dist-tarZ dist-xz dist-zip \
 	distcheck distclean distclean-compile distclean-generic \
 	distclean-hdr distclean-tags distcleancheck distdir \
@@ -845,6 +869,13 @@ uninstall-am: uninstall-binPROGRAMS
 
 .PRECIOUS: Makefile
 
+
+check-local: $(check_PROGRAMS) $(bin_PROGRAMS)
+	./test-valstack$(EXEEXT)
+	@output=$$(./valstack$(EXEEXT)) && test "$$output" = 46 || { \
+		echo "Demo failed. Expected 46, got '$$output'." >&2; exit 1; \
+	}
+	@echo "Demo passed"
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
