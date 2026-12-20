@@ -165,8 +165,8 @@ void stack_dup(stack *s)
  */
 void stack_swap(stack *s)
 {
-	value v1 = { vk_null };
-	value v2 = { vk_null };
+	value v1 = { .kind = vk_null };
+	value v2 = { .kind = vk_null };
 	stack_pop(s, &v1);
 	stack_pop(s, &v2);
 	stack_push(s, &v1);
@@ -178,7 +178,7 @@ void stack_swap(stack *s)
  */
 void stack_alloc(stack *s, int n)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	int i;
 	for (i=0; i<n; i++) {
 		value_null(&v);
@@ -191,7 +191,7 @@ void stack_alloc(stack *s, int n)
  */
 void stack_pushint(stack *s, int i)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_int(&v, i);
 	stack_push(s, &v);
 }
@@ -201,7 +201,7 @@ void stack_pushint(stack *s, int i)
  */
 void stack_pushreal(stack *s, double r)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_real(&v, r);
 	stack_push(s, &v);
 }
@@ -211,7 +211,7 @@ void stack_pushreal(stack *s, double r)
  */
 void stack_pushcstr(stack *s, char *str)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_cstr(&v, str);
 	stack_push(s, &v);
 
@@ -222,7 +222,7 @@ void stack_pushcstr(stack *s, char *str)
  */
 void stack_pushdstr(stack *s, char *str)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_dstr(&v, str);
 	stack_push(s, &v);
 
@@ -233,7 +233,7 @@ void stack_pushdstr(stack *s, char *str)
  */
 void stack_pushnull(stack *s)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_null(&v);
 	stack_push(s, &v);
 }
@@ -243,7 +243,7 @@ void stack_pushnull(stack *s)
  */
 void stack_pushref(stack *s, value *ref)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_ref(&v, ref);
 	stack_push(s, &v);
 }
@@ -253,7 +253,7 @@ void stack_pushref(stack *s, value *ref)
  */
 void stack_pushres(stack *s, int res, void *data)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_res(&v, res, data);
 	stack_push(s, &v);
 }
@@ -263,7 +263,7 @@ void stack_pushres(stack *s, int res, void *data)
  */
 void stack_pushaddr(stack *s, int addr)
 {
-	value v = { vk_null };
+	value v = { .kind = vk_null };
 	value_addr(&v, addr);
 	stack_push(s, &v);
 }

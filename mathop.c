@@ -5,7 +5,7 @@
  */
 void op_abs(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_abs(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -17,7 +17,7 @@ void op_abs(program *p)
  */
 void op_ceil(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_ceil(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -29,7 +29,7 @@ void op_ceil(program *p)
  */
 void op_floor(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_floor(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -41,7 +41,7 @@ void op_floor(program *p)
  */
 void op_round(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_round(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -53,7 +53,7 @@ void op_round(program *p)
  */
 void op_sqrt(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_sqrt(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -65,7 +65,7 @@ void op_sqrt(program *p)
  */
 void op_add(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_add(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -78,7 +78,7 @@ void op_add(program *p)
  */
 void op_sub(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_sub(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -91,7 +91,7 @@ void op_sub(program *p)
  */
 void op_mul(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_mul(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -104,7 +104,7 @@ void op_mul(program *p)
  */
 void op_div(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_div(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -117,7 +117,7 @@ void op_div(program *p)
  */
 void op_mod(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_mod(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -130,7 +130,7 @@ void op_mod(program *p)
  */
 void op_pow(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_pow(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -143,7 +143,7 @@ void op_pow(program *p)
  */
 void op_rgb(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_rgb(stack_get(s, 2), stack_get(s, 1), stack_get(s, 0), &result);
 	stack_popn(s, 3);

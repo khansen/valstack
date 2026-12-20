@@ -218,9 +218,9 @@ int value_toint_ok(value *v)
 /**
  * Gets string representation of given scalar.
  * @param v Value to convert
- * @param s Where to store string representation. Must be "large enough".
+ * @param s Buffer of at least VALUE_SCALAR_BUFSIZE bytes.
  */
-void value_scalarstr(value *v, char *s)
+void value_scalarstr(value *v, char s[VALUE_SCALAR_BUFSIZE])
 {
 	if ( VALUE_IS_REAL(v) ) {
 		REAL2STR(v->real, s);
@@ -403,7 +403,7 @@ void value_abs(value *op, value *dest)
 	/* Try to get real representation of operand. */
 	ok = value_toreal(op, &r);
 	if (ok) {
-		value_real(dest, abs(r) );
+		value_real(dest, fabs(r) );
 	}
 	else {
 		/* Result is undefined. */
@@ -989,7 +989,7 @@ void value_addr(value *v, int addr)
 void value_cat(value *op1, value *op2, value *dest)
 {
 	/* Temp. arrays to hold string representation of scalars */
-	char str1[32], str2[32];
+	char str1[VALUE_SCALAR_BUFSIZE], str2[VALUE_SCALAR_BUFSIZE];
 	/* Dereference the operands */
 	op1 = value_dereference(op1);
 	op2 = value_dereference(op2);
@@ -1030,7 +1030,7 @@ void value_cat(value *op1, value *op2, value *dest)
  */
 int value_length(value *v)
 {
-	char numstr[32];
+	char numstr[VALUE_SCALAR_BUFSIZE];
 	v = value_dereference( v );
 	/* Handle every value_kind */
 	switch (v->kind) {
@@ -1052,7 +1052,7 @@ int value_length(value *v)
 		return strlen("(ref)");
 
 		case vk_int:	/* Integer */
-		sprintf(numstr, "%d", v->integer);
+		INT2STR(v->integer, numstr);
 		return strlen(numstr);
 
 		case vk_res:	/* Resource */
@@ -1082,7 +1082,7 @@ int value_length(value *v)
 void value_print(value *v, FILE *f)
 {
 	char *arraystr;
-	char numstr[32];
+	char numstr[VALUE_SCALAR_BUFSIZE];
 	v = value_dereference( v );
 	/* Handle ever value_kind */
 	switch (v->kind) {
@@ -1112,7 +1112,7 @@ void value_print(value *v, FILE *f)
 		break;
 
 		case vk_int:	/* Integer */
-		sprintf(numstr, "%d", v->integer);
+		INT2STR(v->integer, numstr);
 		fputs(numstr, f);
 		break;
 
@@ -1330,16 +1330,13 @@ void value_split(value *op1, value *op2, value *dest)
 			n = q - p;
 			v = array_valuebyindex(&dest->array, i++, 1);
 			value_dstrn(v, n);
-			strncpy(v->str, p, n);
+			memcpy(v->str, p, n);
 			v->str[n] = '\0';
 			p = q + strlen(op2->str);
 		}
 		if (*p != '\0') {
-			n = strlen(p);
-			v = array_valuebyindex(&dest->array, i++, 1);
-			value_dstrn(v, n);
-			strncpy(v->str, p, n);
-			v->str[n] = '\0';
+			v = array_valuebyindex(&dest->array, i, 1);
+			value_dstr(v, p);
 		}
 	}
 	else {

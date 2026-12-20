@@ -91,12 +91,10 @@ void op_ret(program *p)
 	value pc;
 	stack *s = &p->stack;
 	bcode *b = &p->bcode;
-	/* Restore PC */
-	stack_pop(s, &pc);
-	bcode_set_pc(b, pc.integer );
-	/* See if it's time to quit */
+	/* The top-level program has no return address on the stack. */
 	if (program_get_fp(p) == 0) {
-		/* Left main. End program. */
 		program_exit(p, PROGRAM_EXIT_OK);
 	}
+	stack_pop(s, &pc);
+	bcode_set_pc(b, pc.integer );
 }

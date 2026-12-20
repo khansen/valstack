@@ -2,52 +2,39 @@
 #include <stdlib.h>
 #include <string.h>
 
-/**
- * Copies one array element to another, dynamically.
- * @param src Source array element
- * @param dest Destination array element
- */
-static void array_element_copy(array_element *src, array_element *dest)
-{
-	dest->index = src->index;
-	value_copy(&src->value, &dest->value);
-}
-
-/**
- * Initializes an array.
- * @param a Array to initialize
- */
 void array_init(array *a)
 {
-//	a->name2index = hashtab_create(8, HASHTAB_STRKEYHSH, HASHTAB_STRKEYCMP, HASHTAB_KEYFREE, NULL);
-	a->name2index = NULL;	/* Created on demand */
+	a->name2value = NULL;	/* Created on demand */
 	a->first = NULL;
 }
 
-/**
- * Copies one array to another, dynamically.
- * @param src Source array
- * @param dest Destination array
- */
+/* List nodes stay at stable addresses even when more elements are inserted. */
+static void name_element(array *a, array_element *el, char *name)
+{
+	if (a->name2value == NULL) {
+		a->name2value = hashtab_create(8, HASHTAB_STRKEYHSH, HASHTAB_STRKEYCMP,
+		                              HASHTAB_KEYFREE, NULL);
+	}
+	el->name = malloc(strlen(name) + 1);
+	strcpy(el->name, name);
+	hashtab_put(a->name2value, el->name, &el->value);
+}
+
+/* Rebuild the name mappings so they point into the copy. */
 void array_copy(array *src, array *dest)
 {
 	array_element *el;
-	array_element *new_el;
+	array_element **tail = &dest->first;
 	array_init(dest);
-	if (src->first != NULL) {
-		/* Copy first element. */
-		dest->first = (array_element *)malloc( sizeof(array_element) );
-		array_element_copy(src->first, dest->first);
-		/* Copy rest of elements. */
-		new_el = dest->first;
-		for (el = src->first->next; el != NULL; el = el->next) {
-			new_el->next = (array_element *)malloc( sizeof(array_element) );
-			array_element_copy(el, new_el->next);
-			new_el = new_el->next;
+	for (el = src->first; el != NULL; el = el->next) {
+		array_element *copy = array_element_create(el->index);
+		value_copy(&el->value, &copy->value);
+		if (el->name != NULL) {
+			name_element(dest, copy, el->name);
 		}
-		new_el->next = NULL;
+		*tail = copy;
+		tail = &copy->next;
 	}
-	/* TODO: Copy hash table */
 }
 
 /**
@@ -58,44 +45,14 @@ void array_finalize(array *a)
 {
 	array_element *el;
 	array_element *n;
-	if (a->name2index != NULL) {
-		hashtab_finalize(a->name2index);
+	if (a->name2value != NULL) {
+		hashtab_finalize(a->name2value);
 	}
 	for (el = a->first; el != NULL; el = n) {
 		n = el->next;
 		value_finalize(&el->value);
 		free(el);
 	}
-}
-
-/**
- * Attempts to lookup an element by name in an array.
- * If it's found, the current value is returned.
- * It it's not found, a value of kind vkNull will be
- * created for it at the next available index in the
- * array, and a mapping from name to index established.
- * @param a Array to lookup
- * @param s Name
- * @return Value
- */
-value *array_valuebyname(array *a, char *s)
-{
-	char *b;
-	/* Try to look it up */
-	int index = (int)hashtab_get(a->name2index, (void *)s);
-	if (index == 0) {
-		/* Not found. Get a free index. */
-		index = array_availableindex(a) + 1;
-		/* Add mapping. */
-		b = (char *)malloc( strlen(s)+1 );
-		strcpy(b, s);
-		if (a->name2index == NULL) {
-			a->name2index = hashtab_create(8, HASHTAB_STRKEYHSH, HASHTAB_STRKEYCMP, HASHTAB_KEYFREE, NULL);
-		}
-		hashtab_put(a->name2index, (void *)b, (void *)index);
-	}
-	/* Get the value by index. */
-	return array_valuebyindex(a, index - 1, 1);
 }
 
 /**
@@ -108,64 +65,51 @@ array_element *array_element_create(int i)
 	array_element *el;
 	el = (array_element *)malloc( sizeof(array_element) );
 	el->index = i;
+	el->name = NULL;
 	el->value.kind = vk_null;
 	el->next = NULL;
 	return el;
 }
 
-/**
- * Gets array element value by index.
- * If no element exists at the given index, one is created and
- * its value kind is set to vkNull.
- * @param a Array
- * @param i Index
- * @param create Determines what is done when value not found. 1=create, 0=return NULL
- * @return Value (may be NULL)
- */
+/* Find an element or insert it in index order. */
+static array_element *element_by_index(array *a, int i, int create)
+{
+	array_element **link = &a->first;
+	array_element *el;
+
+	while (*link != NULL && (*link)->index < i) {
+		link = &(*link)->next;
+	}
+	if (*link != NULL && (*link)->index == i) {
+		return *link;
+	}
+	if (!create) {
+		return NULL;
+	}
+	el = array_element_create(i);
+	el->next = *link;
+	*link = el;
+	return el;
+}
+
 value *array_valuebyindex(array *a, int i, int create)
 {
+	array_element *el = element_by_index(a, i, create);
+	return el != NULL ? &el->value : NULL;
+}
+
+/* A new name gets the first free numeric index. */
+value *array_valuebyname(array *a, char *s)
+{
 	array_element *el;
-	array_element *t;
-	for (el = a->first; (el != NULL) && (el->index != i); el = el->next) ;
-	if (el == NULL) {
-		if (create) {
-			/* Element with index i not in array. Create it. */
-			el = array_element_create(i);
-			/* Put new element at head of list. */
-			//el->next = a->first;
-			//a->first = el;
-			/* Insert element at correct place. */
-			if (a->first == NULL) {
-				/* Start the list. */
-				a->first = el;
-				el->next = NULL;
-			}
-			else if (a->first->index > el->index) {
-				/* Make new head of list. */
-				el->next = a->first;
-				a->first = el;
-			}
-			else {
-				for (t = a->first; ; t = t->next) {
-					if (t->next == NULL) {
-						/* Add as new tail. */
-						t->next = el;
-						el->next = NULL;
-						break;
-					}
-					else if (t->next->index > el->index) {
-						/* Squeeze between. */
-						el->next = t->next;
-						t->next = el;
-						break;
-					}
-				}
-			}
-		}
-		else {
-			return NULL;
+	if (a->name2value != NULL) {
+		value *v = hashtab_get(a->name2value, s);
+		if (v != NULL) {
+			return v;
 		}
 	}
+	el = element_by_index(a, array_availableindex(a), 1);
+	name_element(a, el, s);
 	return &el->value;
 }
 
@@ -292,7 +236,7 @@ void array_tostring(array *a, char *s)
 {
 	value *v;
 	char *arraystr;
-	char numstr[32];
+	char numstr[VALUE_SCALAR_BUFSIZE];
 	array_element *el;
 	strcpy(s, "[");
 	// TODO: should be ordered according to index!!!
@@ -329,7 +273,7 @@ void array_tostring(array *a, char *s)
 			break;
 
 			case vk_int:	/* Integer */
-			sprintf(numstr, "%d", v->integer);
+			INT2STR(v->integer, numstr);
 			strcat(s, numstr);
 			break;
 

@@ -5,7 +5,7 @@
  */
 void op_file(program *p)
 {
-	p->file = (char *)bcode_fetch_u32(&p->bcode);
+	p->file = bcode_fetch_cstr(&p->bcode);
 }
 
 /**

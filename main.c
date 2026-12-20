@@ -4,11 +4,11 @@
 #include "program.h"
 #include "ops.h"
 
-int main(int argc, char **argv)
+int main(void)
 {
 	program p;
 	symtab_entry *mymain;
-	value v = { vk_null };
+	int result;
 	program_init(&p);
 
 	mymain = symtab_enter(&p.funtab, "main", sk_fun);
@@ -21,9 +21,10 @@ int main(int argc, char **argv)
 	bcode_emit_i8(&p.bcode, bo_print);
 	bcode_emit_i8(&p.bcode, bo_ret);
 
-	program_exec(&p);
+	result = program_exec(&p);
 
 /*
+	value v = { .kind = vk_null };
 	stack_pushref(&p.stack, &v);
 	stack_pushint(&p.stack, -10);
 	stack_pushint(&p.stack, -100);
@@ -127,5 +128,5 @@ int main(int argc, char **argv)
 */
 	printf("\n");
 	program_finalize(&p);
-	return 0;
+	return result;
 }

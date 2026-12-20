@@ -31,7 +31,7 @@ struct tag_array_element;	/* Forward declaration */
 
 /* Structure that describes a multidimensional, name-hashed array. */
 struct tag_array {
-	hashtab *name2index;	/* Mapping from string -> int */
+	hashtab *name2value;	/* Name -> value in the linked list */
 	struct tag_array_element *first;	/* First element in array (head of linked list) */
 };
 
@@ -85,6 +85,7 @@ struct tag_array_element {
 	value value;	/* Value of this element */
 	int index;	/* Index of this element */
 	struct tag_array_element *next;	/* Next element in array */
+	char *name;	/* Optional key owned by the array's hash table */
 };
 
 typedef struct tag_array_element array_element;
@@ -115,7 +116,8 @@ int value_toreal(value *, double *);
 int value_toint(value *, int *);
 double value_toreal_ok(value *);
 int value_toint_ok(value *);
-void value_scalarstr(value *, char *);
+#define VALUE_SCALAR_BUFSIZE 32
+void value_scalarstr(value *, char [VALUE_SCALAR_BUFSIZE]);
 /* Array */
 void value_dim(value *, value *);
 void value_size(value *, value *);
@@ -171,8 +173,8 @@ void value_complex(value *, double, double);
 void value_iter(value *, array *);
 void value_addr(value *, int);
 
-#define REAL2STR(r, s) gcvt(r, 16, s)
-#define INT2STR(i, s) sprintf(s, "%d", i)
+#define REAL2STR(r, s) snprintf(s, VALUE_SCALAR_BUFSIZE, "%.16g", r)
+#define INT2STR(i, s) snprintf(s, VALUE_SCALAR_BUFSIZE, "%d", i)
 #define BOOL2STR(b, s) strcpy(s, b == 0 ? "false" : "true")
 
 #define STR2REAL(s) atof(s)
