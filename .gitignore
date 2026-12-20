@@ -6,3 +6,4 @@ config.log
 config.status
 *.o
 valstack
+test-valstack

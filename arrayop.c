@@ -6,7 +6,7 @@
  */
 void op_index(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_index(stack_ntop(s), stack_top(s), &result);
 	stack_popn(s, 2);
@@ -18,7 +18,7 @@ void op_index(program *p)
  */
 void op_dim(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_dim(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -30,7 +30,7 @@ void op_dim(program *p)
  */
 void op_size(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_size(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -45,7 +45,7 @@ void op_toarray(program *p)
 {
 	int i;
 	int n;
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	n = stack_popint(s);	/* Number of elements */
 	value_array(&result);
@@ -61,7 +61,7 @@ void op_toarray(program *p)
  */
 void op_range(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_range3(stack_get(s, 2), stack_get(s, 1), stack_get(s, 0), &result );
 	stack_popn(s, 3);
@@ -74,7 +74,7 @@ void op_range(program *p)
 void op_iter(program *p)
 {
 	value *op;
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	op = value_dereference( stack_top(s) );
 	if ( VALUE_IS_ARRAY(op) ) {
@@ -89,7 +89,7 @@ void op_iter(program *p)
  */
 void op_next(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_next( stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -101,7 +101,7 @@ void op_next(program *p)
  */
 void op_append(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	// TODO
 	stack_popn(s, 2);

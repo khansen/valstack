@@ -5,7 +5,7 @@
  */
 void op_cmp(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_compare(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -18,7 +18,7 @@ void op_cmp(program *p)
  */
 void op_eq(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_eq(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -30,7 +30,7 @@ void op_eq(program *p)
  */
 void op_ne(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_ne(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -42,7 +42,7 @@ void op_ne(program *p)
  */
 void op_gt(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_gt(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -54,7 +54,7 @@ void op_gt(program *p)
  */
 void op_lt(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_lt(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -66,7 +66,7 @@ void op_lt(program *p)
  */
 void op_ge(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_ge(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -78,7 +78,7 @@ void op_ge(program *p)
  */
 void op_le(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_le(stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -90,7 +90,7 @@ void op_le(program *p)
  */
 void op_null(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	if ( VALUE_IS_NULL( value_dereference(stack_top(s)) ) ) {
 		value_bool(&result, 1);

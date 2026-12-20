@@ -69,7 +69,7 @@ void op_pushreal(program *p)
  */
 void op_pushcstr(program *p)
 {
-	stack_pushcstr(&p->stack, (char *)bcode_fetch_u32(&p->bcode) );
+	stack_pushcstr(&p->stack, bcode_fetch_cstr(&p->bcode) );
 }
 
 /**

@@ -7,7 +7,7 @@
  */
 void op_cat(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_cat(stack_ntop(s), stack_top(s), &result );
 	stack_pop(s, NULL);
@@ -30,7 +30,7 @@ void op_print(program *p)
  */
 void op_replace(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_replace(stack_get(s, 2), stack_get(s, 1), stack_get(s, 0), &result);
 	stack_popn(s, 3);
@@ -42,7 +42,7 @@ void op_replace(program *p)
  */
 void op_length(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_int(&result, value_length( stack_top(s) ) );
 	stack_pop(s, NULL);
@@ -54,7 +54,7 @@ void op_length(program *p)
  */
 void op_lower(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_lower(stack_top(s), &result);
 	stack_pop(s, NULL);
@@ -66,7 +66,7 @@ void op_lower(program *p)
  */
 void op_upper(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_upper(stack_top(s), &result);
 	stack_pop(s, NULL);
@@ -78,7 +78,7 @@ void op_upper(program *p)
  */
 void op_instr(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_instr(stack_ntop(s), stack_top(s), &result);
 	stack_popn(s, 2);
@@ -100,7 +100,7 @@ void op_systime(program *p)
  */
 void op_format(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_format(stack_ntop(s), stack_top(s), &result);
 	stack_popn(s, 2);
@@ -112,7 +112,7 @@ void op_format(program *p)
  */
 void op_substring(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_substring(stack_get(s, 2), stack_get(s, 1), stack_get(s, 0), &result);
 	stack_popn(s, 3);
@@ -124,7 +124,7 @@ void op_substring(program *p)
  */
 void op_split(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_split(stack_ntop(s), stack_top(s), &result);
 	stack_popn(s, 2);
@@ -136,7 +136,7 @@ void op_split(program *p)
  */
 void op_strip(program *p)
 {
-	value result = { vk_null };
+	value result = { .kind = vk_null };
 	stack *s = &p->stack;
 	value_strip(stack_top(s), &result);
 	stack_pop(s, NULL);

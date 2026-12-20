@@ -7,62 +7,6 @@
 #define SAFE_FREE(a) if (a) { free(a); a = NULL; }
 
 /**
- * Gets the entry in the tree with minimum key.
- */
-static symtab_entry *binary_min(symtab_entry *p)
-{
-	if (p == NULL) { return NULL; }
-	while (p->left != NULL) {
-		p = p->left;
-	}
-	return p;
-}
-
-/**
- * Gets the entry in the tree with maximum key.
- */
-static symtab_entry *binary_max(symtab_entry *p)
-{
-	if (p == NULL) { return NULL; }
-	while (p->right != NULL) {
-		p = p->right;
-	}
-	return p;
-}
-
-/**
- * Gets the successor of an entry.
- */
-static symtab_entry *binary_succ(symtab_entry *p)
-{
-	symtab_entry *e;
-	if (p == NULL) { return NULL; }
-	if (p->right != NULL) { return binary_min(p->right); }
-	e = p->parent;
-	while ((e != NULL) && (p == e->right)) {
-		p = e;
-		e = e->parent;
-	}
-	return e;
-}
-
-/**
- * Gets the predecessor of an entry.
- */
-static symtab_entry *binary_pred(symtab_entry *p)
-{
-	symtab_entry *e;
-	if (p == NULL) { return NULL; }
-	if (p->left != NULL) { return binary_max(p->left); }
-	e = p->parent;
-	while ((e != NULL) && (p == e->left)) {
-		p = e;
-		e = e->parent;
-	}
-	return e;
-}
-
-/**
  * Inserts a new entry in a binary tree.
  * It's implemented recursively although that's a bad thing.
  * @param p The root of the tree

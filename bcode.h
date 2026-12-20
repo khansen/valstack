@@ -125,6 +125,8 @@ void bcode_emit_i32(bcode *, u32);
 void bcode_emit_i64(bcode *, u64);
 void bcode_emit_float(bcode *, float);
 void bcode_emit_double(bcode *, double);
+/* bo_pushcstr and bo_file borrow the string for the lifetime of its use. */
+void bcode_emit_cstr(bcode *, char *);
 /* Code fetchers */
 s8 bcode_fetch_s8(bcode *);
 s16 bcode_fetch_s16(bcode *);
@@ -136,6 +138,7 @@ u32 bcode_fetch_u32(bcode *);
 u64 bcode_fetch_u64(bcode *);
 float bcode_fetch_float(bcode *);
 double bcode_fetch_double(bcode *);
+char *bcode_fetch_cstr(bcode *);
 /* Code unfetchers */
 void bcode_unfetch_i8(bcode *);
 void bcode_unfetch_i16(bcode *);
@@ -143,6 +146,7 @@ void bcode_unfetch_i32(bcode *);
 void bcode_unfetch_i64(bcode *);
 void bcode_unfetch_float(bcode *);
 void bcode_unfetch_double(bcode *);
+void bcode_unfetch_cstr(bcode *);
 void bcode_rewind(bcode *, s32);
 
 #ifdef __cplusplus

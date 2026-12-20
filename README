@@ -1,0 +1,63 @@
+Valstack
+========
+
+Valstack is a small stack-based virtual machine written in C. The executable
+runs a bytecode program assembled in main.c. It pushes 12 and 34, adds them,
+prints 46 and returns. It takes no command-line input.
+
+Build and run
+-------------
+
+You need a C compiler with C11 support, make and a POSIX shell. On macOS,
+the Xcode Command Line Tools provide the compiler and make. The generated
+configure script and Makefile.in are included in the repository.
+
+From the repository root, run
+
+    ./configure
+    make
+    ./valstack
+
+After editing the C sources, run make again. Use make clean to remove the
+executables and object files.
+
+Only changes to Makefile.am or configure.ac require Autoconf and Automake.
+After editing those files, run ./bootstrap and then ./configure. To enable
+automatic regeneration, use ./configure --enable-maintainer-mode.
+
+Tests
+-----
+
+    make check
+
+This builds and runs test-valstack.c and checks that the demo exits
+successfully and prints 46. The tests exercise stack segment boundaries,
+named array elements and copies, bytecode operands, arithmetic, debug
+locations, invalid opcodes, string splitting and number formatting.
+
+To treat compiler warnings as errors, rebuild from scratch with
+
+    make clean
+    make check CFLAGS="-O2 -g -Werror"
+
+GitHub Actions runs this check on pushes and pull requests with GCC and
+Clang on Ubuntu and Apple Clang on macOS.
+
+Exploring the VM
+----------------
+
+Start with the sequence of bcode_emit_* calls in main.c. For example, change
+bo_add to bo_mul and run make and ./valstack to see 408. Restore bo_add
+before running the demo test.
+
+* bcode.h lists the opcodes. bcode.c reads and writes their operands.
+* program.c dispatches each opcode to a handler such as op_add in mathop.c.
+* stack.c manages the operand stack. value.c implements operations on tagged
+  values, including numbers, strings, arrays and references.
+
+Bytecode lives in memory and uses the host's numeric representation. For
+bo_pushcstr and bo_file, use bcode_emit_cstr to emit a native pointer.
+Keep the string alive while the VM or a resulting value can refer to it.
+
+The database and drawing handlers are placeholders. The demo does not
+include a script parser.

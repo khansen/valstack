@@ -1,5 +1,6 @@
 #include "bcode.h"
 #include <stdlib.h>
+#include <string.h>
 
 /**
  * Initializes bytecode.
@@ -46,17 +47,16 @@ void bcode_inc_pc(bcode *b, s32 displ)
 
 /*-------------------------------- Code emitters ----------------------------*/
 
-/**
- * Tells the bytecode to expect n bytes.
- * If space is not available, the size of the code is increased.
- */
-static void expect(bcode *b, int n)
+/* Operands follow single-byte opcodes, so they may be unaligned. */
+static void emit(bcode *b, const void *src, u32 n)
 {
 	if ( (b->size - b->pc) < n) {
 		/* Expand storage */
 		b->size += INITIAL_BCODE_SIZE;
 		b->bytes = (u8 *)realloc(b->bytes, b->size);
 	}
+	memcpy(b->bytes + b->pc, src, n);
+	b->pc += n;
 }
 
 /**
@@ -66,9 +66,7 @@ static void expect(bcode *b, int n)
  */
 void bcode_emit_i8(bcode *b, u8 value)
 {
-	expect(b, sizeof(u8));
-	*(u8 *)&b->bytes[b->pc] = value;
-	b->pc += sizeof(u8);
+	emit(b, &value, sizeof(value));
 }
 
 /**
@@ -78,9 +76,7 @@ void bcode_emit_i8(bcode *b, u8 value)
  */
 void bcode_emit_i16(bcode *b, u16 value)
 {
-	expect(b, sizeof(u16));
-	*(u16 *)&b->bytes[b->pc] = value;
-	b->pc += sizeof(u16);
+	emit(b, &value, sizeof(value));
 }
 
 /**
@@ -90,9 +86,7 @@ void bcode_emit_i16(bcode *b, u16 value)
  */
 void bcode_emit_i32(bcode *b, u32 value)
 {
-	expect(b, sizeof(u32));
-	*(u32 *)&b->bytes[b->pc] = value;
-	b->pc += sizeof(u32);
+	emit(b, &value, sizeof(value));
 }
 
 /**
@@ -102,9 +96,7 @@ void bcode_emit_i32(bcode *b, u32 value)
  */
 void bcode_emit_i64(bcode *b, u64 value)
 {
-	expect(b, sizeof(u64));
-	*(u64 *)&b->bytes[b->pc] = value;
-	b->pc += sizeof(u64);
+	emit(b, &value, sizeof(value));
 }
 
 /**
@@ -114,9 +106,7 @@ void bcode_emit_i64(bcode *b, u64 value)
  */
 void bcode_emit_float(bcode *b, float value)
 {
-	expect(b, sizeof(float));
-	*(float *)&b->bytes[b->pc] = value;
-	b->pc += sizeof(float);
+	emit(b, &value, sizeof(value));
 }
 
 /**
@@ -126,12 +116,21 @@ void bcode_emit_float(bcode *b, float value)
  */
 void bcode_emit_double(bcode *b, double value)
 {
-	expect(b, sizeof(double));
-	*(double *)&b->bytes[b->pc] = value;
-	b->pc += sizeof(double);
+	emit(b, &value, sizeof(value));
+}
+
+void bcode_emit_cstr(bcode *b, char *value)
+{
+	emit(b, &value, sizeof(value));
 }
 
 /*--------------------------------- Code fetchers ---------------------------*/
+
+static void fetch(bcode *b, void *dest, u32 n)
+{
+	memcpy(dest, b->bytes + b->pc, n);
+	b->pc += n;
+}
 
 /**
  * Fetches a signed byte and increments PC accordingly.
@@ -140,8 +139,8 @@ void bcode_emit_double(bcode *b, double value)
  */
 s8 bcode_fetch_s8(bcode *b)
 {
-	s8 value = *(s8 *)&b->bytes[b->pc];
-	b->pc += sizeof(s8);
+	s8 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -152,8 +151,8 @@ s8 bcode_fetch_s8(bcode *b)
  */
 s16 bcode_fetch_s16(bcode *b)
 {
-	s16 value = *(s16 *)&b->bytes[b->pc];
-	b->pc += sizeof(s16);
+	s16 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -164,8 +163,8 @@ s16 bcode_fetch_s16(bcode *b)
  */
 s32 bcode_fetch_s32(bcode *b)
 {
-	s32 value = *(s32 *)&b->bytes[b->pc];
-	b->pc += sizeof(s32);
+	s32 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -176,8 +175,8 @@ s32 bcode_fetch_s32(bcode *b)
  */
 s64 bcode_fetch_s64(bcode *b)
 {
-	s64 value = *(s64 *)&b->bytes[b->pc];
-	b->pc += sizeof(s64);
+	s64 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -188,8 +187,8 @@ s64 bcode_fetch_s64(bcode *b)
  */
 u8 bcode_fetch_u8(bcode *b)
 {
-	u8 value = *(u8 *)&b->bytes[b->pc];
-	b->pc += sizeof(u8);
+	u8 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -200,8 +199,8 @@ u8 bcode_fetch_u8(bcode *b)
  */
 u16 bcode_fetch_u16(bcode *b)
 {
-	u16 value = *(u16 *)&b->bytes[b->pc];
-	b->pc += sizeof(u16);
+	u16 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -212,8 +211,8 @@ u16 bcode_fetch_u16(bcode *b)
  */
 u32 bcode_fetch_u32(bcode *b)
 {
-	u32 value = *(u32 *)&b->bytes[b->pc];
-	b->pc += sizeof(u32);
+	u32 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -224,8 +223,8 @@ u32 bcode_fetch_u32(bcode *b)
  */
 u64 bcode_fetch_u64(bcode *b)
 {
-	u64 value = *(u64 *)&b->bytes[b->pc];
-	b->pc += sizeof(u64);
+	u64 value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -236,8 +235,8 @@ u64 bcode_fetch_u64(bcode *b)
  */
 float bcode_fetch_float(bcode *b)
 {
-	float value = *(float *)&b->bytes[b->pc];
-	b->pc += sizeof(float);
+	float value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -248,8 +247,15 @@ float bcode_fetch_float(bcode *b)
  */
 double bcode_fetch_double(bcode *b)
 {
-	double value = *(double *)&b->bytes[b->pc];
-	b->pc += sizeof(double);
+	double value;
+	fetch(b, &value, sizeof(value));
+	return value;
+}
+
+char *bcode_fetch_cstr(bcode *b)
+{
+	char *value;
+	fetch(b, &value, sizeof(value));
 	return value;
 }
 
@@ -261,6 +267,7 @@ void bcode_unfetch_i32(bcode *b)	{ bcode_rewind(b, sizeof(u32) ); }
 void bcode_unfetch_i64(bcode *b)	{ bcode_rewind(b, sizeof(u64) ); }
 void bcode_unfetch_float(bcode *b)	{ bcode_rewind(b, sizeof(float) ); }
 void bcode_unfetch_double(bcode *b)	{ bcode_rewind(b, sizeof(double) ); }
+void bcode_unfetch_cstr(bcode *b)	{ bcode_rewind(b, sizeof(char *) ); }
 
 /**
  * Rewinds PC by specified amount.
